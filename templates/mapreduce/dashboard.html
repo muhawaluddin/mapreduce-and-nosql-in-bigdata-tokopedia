@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}MapReduce Hub{% endblock %}
+{% block page_title %}⚡ MapReduce Hub{% endblock %}
+{% block nav_mr %}active{% endblock %}
+
+{% block content %}
+
+<!-- Stats -->
+<div class="stats-grid" style="margin-bottom: 28px;">
+  <div class="stat-card">
+    <div class="stat-icon">📦</div>
+    <div class="stat-value" data-target="{{ total_products }}">0</div>
+    <div class="stat-label">Records Tersedia</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📊</div>
+    <div class="stat-value" data-target="{{ job1_count }}">0</div>
+    <div class="stat-label">Job 1 Output</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🏆</div>
+    <div class="stat-value" data-target="{{ job2_count }}">0</div>
+    <div class="stat-label">Job 2 Output</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">💰</div>
+    <div class="stat-value" data-target="{{ job3_count }}">0</div>
+    <div class="stat-label">Job 3 Output</div>
+  </div>
+</div>
+
+{% if total_products == 0 %}
+<div class="alert alert-error" style="margin-bottom: 24px;">
+  ⚠️ Data produk belum tersedia. Silakan <a href="{% url 'analytics:load_kaggle' %}" style="color: #00d084;">load dataset</a> terlebih dahulu.
+</div>
+{% endif %}
+
+<!-- Run All Jobs -->
+<div class="card" style="margin-bottom: 28px; border-color: rgba(0,208,132,0.2);">
+  <div class="card-header">
+    <div>
+      <div class="card-title">⚡ Eksekusi Semua Jobs Sekaligus</div>
+      <div class="card-subtitle">Jalankan 3 MapReduce jobs secara berurutan</div>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 20px;">
+    <div>
+      <label style="font-size: 12px; color: #8b929e; display: block; margin-bottom: 6px;">Jumlah Worker Threads:</label>
+      <select id="num-workers" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 14px; color: #f0f2f8; font-size: 13px; cursor: pointer;">
+        <option value="2">2 Workers</option>
+        <option value="4" selected>4 Workers (default)</option>
+        <option value="8">8 Workers</option>
+      </select>
+    </div>
+
+    <div style="margin-top: 18px;">
+      <button id="btn-run-all" class="btn btn-primary btn-lg"
+        onclick="runAllJobs()"
+        {% if total_products == 0 %}disabled{% endif %}>
+        ⚡ Run All Jobs (3 Jobs)
+      </button>
+    </div>
+  </div>
+
+  <div id="exec-log" class="terminal" style="min-height: 80px; max-height: 200px; overflow-y: auto;"></div>
+</div>
+
+<!-- Individual Jobs -->
+<div class="section-title">📌 Individual Jobs</div>
+
+<div class="grid-3" style="margin-bottom: 28px;">
+
+  <!-- Job 1 -->
+  <div class="job-card">
+    <div class="job-card-accent" style="background: linear-gradient(90deg, #4a90d9, #7c3aed);"></div>
+    <div class="job-card-number">Job 01</div>
+    <div class="job-card-title">Total Penjualan Per Produk</div>
+    <div class="job-card-desc">
+      Menghitung total jumlah penjualan (sold_count) untuk setiap produk menggunakan MapReduce.
+    </div>
+    <div class="job-phases">
+      <span class="phase-tag phase-map">MAP</span>
+      <span class="phase-tag phase-shuffle">SHUFFLE</span>
+      <span class="phase-tag phase-reduce">REDUCE</span>
+    </div>
+    <div class="job-status">
+      <div class="job-status-dot {% if job1_done %}done{% else %}pending{% endif %}"></div>
+      <span style="font-size: 12px; color: #8b929e;">
+        {% if job1_done %}{{ job1_count }} produk tersimpan{% else %}Belum dijalankan{% endif %}
+      </span>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button id="btn-job1" class="btn btn-secondary btn-sm"
+        onclick="runSingleJob(1)"
+        {% if total_products == 0 %}disabled{% endif %}>
+        ▶ Run Job 1
+      </button>
+      {% if job1_done %}
+        <a href="{% url 'mapreduce:result_job1' %}" class="btn btn-sm" style="background: rgba(74,144,217,0.1); color: #4a90d9; border: 1px solid rgba(74,144,217,0.3);">
+          📊 Lihat Hasil
+        </a>
+      {% endif %}
+    </div>
+    <div id="log-job1" class="terminal" style="margin-top: 12px; font-size: 11px; display: none; max-height: 120px; overflow-y: auto;"></div>
+  </div>
+
+  <!-- Job 2 -->
+  <div class="job-card">
+    <div class="job-card-accent" style="background: linear-gradient(90deg, #f59e0b, #ef4444);"></div>
+    <div class="job-card-number">Job 02</div>
+    <div class="job-card-title">Identifikasi Produk Terlaris</div>
+    <div class="job-card-desc">
+      Mengidentifikasi dan meranking produk dengan penjualan tertinggi. Output berupa Top-20 produk.
+    </div>
+    <div class="job-phases">
+      <span class="phase-tag phase-map">MAP</span>
+      <span class="phase-tag phase-shuffle">SHUFFLE</span>
+      <span class="phase-tag phase-reduce">REDUCE + RANK</span>
+    </div>
+    <div class="job-status">
+      <div class="job-status-dot {% if job2_done %}done{% else %}pending{% endif %}"></div>
+      <span style="font-size: 12px; color: #8b929e;">
+        {% if job2_done %}Top-{{ job2_count }} terlaris tersimpan{% else %}Belum dijalankan{% endif %}
+      </span>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button id="btn-job2" class="btn btn-secondary btn-sm"
+        onclick="runSingleJob(2)"
+        {% if total_products == 0 %}disabled{% endif %}>
+        ▶ Run Job 2
+      </button>
+      {% if job2_done %}
+        <a href="{% url 'mapreduce:result_job2' %}" class="btn btn-sm" style="background: rgba(245,158,11,0.1); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3);">
+          🏆 Lihat Hasil
+        </a>
+      {% endif %}
+    </div>
+    <div id="log-job2" class="terminal" style="margin-top: 12px; font-size: 11px; display: none; max-height: 120px; overflow-y: auto;"></div>
+  </div>
+
+  <!-- Job 3 -->
+  <div class="job-card">
+    <div class="job-card-accent" style="background: linear-gradient(90deg, #00d084, #4a90d9);"></div>
+    <div class="job-card-number">Job 03</div>
+    <div class="job-card-title">Kontribusi Revenue Per Produk</div>
+    <div class="job-card-desc">
+      Menganalisis kontribusi tiap produk terhadap total revenue. Revenue = Harga × Jumlah Terjual.
+    </div>
+    <div class="job-phases">
+      <span class="phase-tag phase-map">MAP</span>
+      <span class="phase-tag phase-shuffle">SHUFFLE</span>
+      <span class="phase-tag phase-reduce">REDUCE + %</span>
+    </div>
+    <div class="job-status">
+      <div class="job-status-dot {% if job3_done %}done{% else %}pending{% endif %}"></div>
+      <span style="font-size: 12px; color: #8b929e;">
+        {% if job3_done %}{{ job3_count }} produk tersimpan{% else %}Belum dijalankan{% endif %}
+      </span>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button id="btn-job3" class="btn btn-secondary btn-sm"
+        onclick="runSingleJob(3)"
+        {% if total_products == 0 %}disabled{% endif %}>
+        ▶ Run Job 3
+      </button>
+      {% if job3_done %}
+        <a href="{% url 'mapreduce:result_job3' %}" class="btn btn-sm" style="background: rgba(0,208,132,0.1); color: #00d084; border: 1px solid rgba(0,208,132,0.3);">
+          💰 Lihat Hasil
+        </a>
+      {% endif %}
+    </div>
+    <div id="log-job3" class="terminal" style="margin-top: 12px; font-size: 11px; display: none; max-height: 120px; overflow-y: auto;"></div>
+  </div>
+</div>
+
+<!-- MapReduce Flow Diagram -->
+<div class="card">
+  <div class="card-title" style="margin-bottom: 16px;">📐 Alur MapReduce</div>
+  <div class="terminal">
+    <div class="line-blue">  INPUT DATA (MongoDB: products)</div>
+    <div>  ┌─────────────────────────────────────────┐</div>
+    <div>  │ {product_name, price, sold_count, ...}  │</div>
+    <div>  └─────────────────────────────────────────┘</div>
+    <div>                    │</div>
+    <div class="line-yellow">                    ▼  MAP PHASE (Paralel: {{ request.GET.workers|default:"4" }} workers)</div>
+    <div>  ┌───────────┐  ┌───────────┐  ┌───────────┐  ┌───────────┐</div>
+    <div>  │ Worker 1  │  │ Worker 2  │  │ Worker 3  │  │ Worker 4  │</div>
+    <div>  │ chunk 1   │  │ chunk 2   │  │ chunk 3   │  │ chunk 4   │</div>
+    <div>  └───────────┘  └───────────┘  └───────────┘  └───────────┘</div>
+    <div>  Emit: (product_name, value) pairs</div>
+    <div>                    │</div>
+    <div class="line-orange">                    ▼  SHUFFLE PHASE (Group by key)</div>
+    <div>  "Baju Batik" → [150, 200, 75, ...]</div>
+    <div>  "Sepatu Kulit" → [300, 420, ...]</div>
+    <div>  "Tas Wanita"  → [500, 180, ...]</div>
+    <div>                    │</div>
+    <div class="line-green">                    ▼  REDUCE PHASE</div>
+    <div>  "Baju Batik"  → SUM = 425 terjual</div>
+    <div>  "Sepatu Kulit"→ SUM = 720 terjual  ← TERLARIS</div>
+    <div>  "Tas Wanita"  → SUM = 680 terjual</div>
+    <div>                    │</div>
+    <div class="line-blue">                    ▼  OUTPUT (MongoDB)</div>
+    <div>  Collection: mr_total_sales / mr_terlaris / mr_revenue</div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Show logs when buttons clicked
+document.querySelectorAll('[id^="btn-job"]').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const num = this.id.replace('btn-job', '');
+    const log = document.getElementById(`log-job${num}`);
+    if (log) log.style.display = 'block';
+  });
+});
+animateNumbers();
+</script>
+{% endblock %}

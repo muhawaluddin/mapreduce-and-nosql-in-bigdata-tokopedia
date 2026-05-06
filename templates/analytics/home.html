@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — Tokopedia Big Data{% endblock %}
+{% block page_title %}🏠 Dashboard{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner -->
+<div class="card" style="background: linear-gradient(135deg, #0f1117, #1a1d27); border-color: rgba(0,208,132,0.2); margin-bottom: 28px; position: relative; overflow: hidden;">
+  <div style="position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(0,208,132,0.08), transparent); border-radius: 50%;"></div>
+  <div style="position: absolute; bottom: -60px; left: 40%; width: 250px; height: 250px; background: radial-gradient(circle, rgba(74,144,217,0.05), transparent); border-radius: 50%;"></div>
+
+  <div style="position: relative; z-index: 1;">
+    <div style="display:flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+      <span style="font-size: 36px;">🛍️</span>
+      <div>
+        <h2 style="font-size: 22px; font-weight: 800; color: #f0f2f8; letter-spacing: -0.5px;">
+          Implementation of MapReduce & NoSQL
+        </h2>
+        <p style="font-size: 13px; color: #8b929e; margin-top: 3px;">
+          Big Data Analytics — Studi Kasus Tokopedia E-Commerce
+        </p>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
+      <span class="chip">⚡ MapReduce Engine</span>
+      <span class="chip">🍃 MongoDB NoSQL</span>
+      <span class="chip">🐍 Python + Django</span>
+      <span class="chip">📦 Kaggle Dataset</span>
+      <span class="chip">🧵 Multi-threading</span>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+  <div class="stat-card fade-in">
+    <div class="stat-icon">📦</div>
+    <div class="stat-value" data-target="{{ total_raw }}">0</div>
+    <div class="stat-label">Records di MongoDB</div>
+  </div>
+  <div class="stat-card fade-in" style="animation-delay: 0.1s">
+    <div class="stat-icon">🍃</div>
+    <div class="stat-value">
+      {% if mongodb_connected %}
+        <span class="text-green">●</span> Online
+      {% else %}
+        <span class="text-red">●</span> Offline
+      {% endif %}
+    </div>
+    <div class="stat-label">Status MongoDB</div>
+  </div>
+  <div class="stat-card fade-in" style="animation-delay: 0.2s">
+    <div class="stat-icon">⚡</div>
+    <div class="stat-value">3</div>
+    <div class="stat-label">MapReduce Jobs</div>
+  </div>
+  <div class="stat-card fade-in" style="animation-delay: 0.3s">
+    <div class="stat-icon">🧵</div>
+    <div class="stat-value">4</div>
+    <div class="stat-label">Worker Threads</div>
+  </div>
+</div>
+
+{% if not mongodb_connected %}
+<div class="alert alert-error">
+  ⚠️ MongoDB tidak terhubung. Pastikan MongoDB berjalan:
+  <code style="font-family: monospace; margin-left: 8px;">mongod --dbpath /data/db</code>
+</div>
+{% endif %}
+
+<!-- Quick Start -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-header">
+    <div>
+      <div class="card-title">🚀 Quick Start</div>
+      <div class="card-subtitle">Ikuti langkah-langkah berikut untuk menjalankan analisis</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+    <!-- Step 1 -->
+    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px;">
+      <div style="font-size: 28px; margin-bottom: 10px;">1️⃣</div>
+      <div style="font-size: 13px; font-weight: 700; color: #f0f2f8; margin-bottom: 6px;">Load Dataset Kaggle</div>
+      <div style="font-size: 12px; color: #8b929e; margin-bottom: 12px;">Download & import data Tokopedia ke MongoDB</div>
+      <a href="{% url 'analytics:load_kaggle' %}" class="btn btn-primary btn-sm">📥 Load Kaggle</a>
+    </div>
+
+    <!-- Step 2 -->
+    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px;">
+      <div style="font-size: 28px; margin-bottom: 10px;">2️⃣</div>
+      <div style="font-size: 13px; font-weight: 700; color: #f0f2f8; margin-bottom: 6px;">Jalankan MapReduce</div>
+      <div style="font-size: 12px; color: #8b929e; margin-bottom: 12px;">Eksekusi 3 job analisis secara paralel</div>
+      <a href="{% url 'mapreduce:dashboard' %}" class="btn btn-primary btn-sm">⚡ MapReduce Hub</a>
+    </div>
+
+    <!-- Step 3 -->
+    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px;">
+      <div style="font-size: 28px; margin-bottom: 10px;">3️⃣</div>
+      <div style="font-size: 13px; font-weight: 700; color: #f0f2f8; margin-bottom: 6px;">Lihat Hasil Analisis</div>
+      <div style="font-size: 12px; color: #8b929e; margin-bottom: 12px;">Penjualan, terlaris, revenue kontribusi</div>
+      <a href="{% url 'mapreduce:result_job1' %}" class="btn btn-secondary btn-sm">📊 Lihat Hasil</a>
+    </div>
+
+    <!-- Step 4 -->
+    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px;">
+      <div style="font-size: 28px; margin-bottom: 10px;">4️⃣</div>
+      <div style="font-size: 13px; font-weight: 700; color: #f0f2f8; margin-bottom: 6px;">Eksplorasi MongoDB</div>
+      <div style="font-size: 12px; color: #8b929e; margin-bottom: 12px;">Lihat struktur collections NoSQL</div>
+      <a href="{% url 'analytics:mongodb_explorer' %}" class="btn btn-secondary btn-sm">🍃 Explorer</a>
+    </div>
+  </div>
+</div>
+
+<!-- Architecture Overview -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">🏗️ Arsitektur Sistem</div>
+      <div class="card-subtitle">Alur data dari Kaggle → MapReduce → MongoDB</div>
+    </div>
+  </div>
+
+  <div class="terminal">
+    <div class="line-blue">  ┌─────────────────────────────────────────────────────────────┐</div>
+    <div class="line-blue">  │              TOKOPEDIA BIG DATA ANALYTICS                   │</div>
+    <div class="line-blue">  └─────────────────────────────────────────────────────────────┘</div>
+    <div>&nbsp;</div>
+    <div class="line-yellow">  [1] DATA SOURCE</div>
+    <div>      Kaggle: indonesia-e-commerce-dataset-tokopedia-listings</div>
+    <div>      Format: CSV (~10,000+ records)</div>
+    <div>&nbsp;</div>
+    <div class="line-yellow">  [2] NOSQL STORAGE (MongoDB)</div>
+    <div>      Collection: products          ← Raw data</div>
+    <div>      Collection: mr_total_sales    ← Job 1 output</div>
+    <div>      Collection: mr_terlaris       ← Job 2 output</div>
+    <div>      Collection: mr_revenue        ← Job 3 output</div>
+    <div>&nbsp;</div>
+    <div class="line-yellow">  [3] MAPREDUCE ENGINE (Python)</div>
+    <div class="line-green">      Job 1: Total Penjualan Per Produk</div>
+    <div>            MAP    → (product_name, sold_count)</div>
+    <div>            SHUFFLE→ group by product_name</div>
+    <div>            REDUCE → SUM(sold_count)</div>
+    <div>&nbsp;</div>
+    <div class="line-green">      Job 2: Identifikasi Produk Terlaris</div>
+    <div>            MAP    → (product_name, sold_count)</div>
+    <div>            REDUCE → SUM → SORT DESC → TOP-N</div>
+    <div>&nbsp;</div>
+    <div class="line-green">      Job 3: Kontribusi Revenue Per Produk</div>
+    <div>            MAP    → (product_name, price × sold_count)</div>
+    <div>            REDUCE → SUM → % kontribusi → kumulatif</div>
+    <div>&nbsp;</div>
+    <div class="line-yellow">  [4] DJANGO WEB INTERFACE</div>
+    <div>      Dashboard, Visualisasi, REST API, MongoDB Explorer</div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>animateNumbers();</script>
+{% endblock %}

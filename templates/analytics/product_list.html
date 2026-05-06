@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Produk — Tokopedia Big Data{% endblock %}
+{% block page_title %}📦 Data Produk MongoDB{% endblock %}
+{% block nav_products %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 20px;">
+  <form method="get" style="display: flex; gap: 12px; align-items: center;">
+    <input type="text" name="search" value="{{ search }}"
+      placeholder="Cari produk atau kategori..."
+      style="flex:1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 14px; color: #f0f2f8; font-size: 13px; font-family: var(--font); outline: none;">
+    <button type="submit" class="btn btn-primary">🔍 Cari</button>
+    {% if search %}
+      <a href="{% url 'analytics:products' %}" class="btn btn-secondary">✕ Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card" style="margin-bottom: 16px; padding: 14px 20px;">
+  <span style="font-size: 13px; color: #8b929e;">
+    Menampilkan <strong style="color: #f0f2f8;">{{ products|length }}</strong> dari
+    <strong style="color: #00d084;">{{ total|default:0|floatformat:0 }}</strong> produk
+    {% if search %}untuk "<em>{{ search }}</em>"{% endif %}
+  </span>
+</div>
+
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nama Produk</th>
+        <th>Kategori</th>
+        <th>Harga</th>
+        <th>Terjual</th>
+        <th>Rating</th>
+        <th>Toko</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+      <tr class="fade-in">
+        <td class="text-muted mono" style="font-size: 11px;">{{ forloop.counter|add:skip }}</td>
+        <td>
+          <div style="font-weight: 500; color: #f0f2f8; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            {{ product.product_name|default:"—" }}
+          </div>
+        </td>
+        <td>
+          {% if product.category %}
+            <span class="badge badge-blue">{{ product.category }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td class="mono text-green">
+          {% if product.price_numeric %}
+            Rp {{ product.price_numeric|floatformat:0 }}
+          {% else %}—{% endif %}
+        </td>
+        <td>
+          <strong>{{ product.sold_count|default:0|floatformat:0 }}</strong>
+        </td>
+        <td>
+          {% if product.rating %}
+            <span class="text-yellow">★</span> {{ product.rating|floatformat:1 }}
+          {% else %}—{% endif %}
+        </td>
+        <td class="text-muted" style="font-size: 12px;">{{ product.shop_name|default:product.nama_toko|default:"—"|truncatechars:20 }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" style="text-align: center; padding: 40px; color: #8b929e;">
+          Belum ada data produk. <a href="{% url 'analytics:load_kaggle' %}" style="color: #00d084;">Load dataset terlebih dahulu</a>.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+    <a href="?page={{ page|add:-1 }}{% if search %}&search={{ search }}{% endif %}" class="page-link">← Prev</a>
+  {% endif %}
+
+  <span style="font-size: 13px; color: #8b929e; padding: 0 12px;">Halaman {{ page }} dari {{ total_pages }}</span>
+
+  {% if page < total_pages %}
+    <a href="?page={{ page|add:1 }}{% if search %}&search={{ search }}{% endif %}" class="page-link">Next →</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

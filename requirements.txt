@@ -1,0 +1,6 @@
+Django==4.2.30
+pymongo==4.17.0
+kagglehub==0.3.13
+pandas==2.3.3
+numpy==2.0.2
+dnspython==2.7.0

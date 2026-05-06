@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Job 1 — Total Penjualan Per Produk{% endblock %}
+{% block page_title %}📊 Job 1 — Total Penjualan Per Produk{% endblock %}
+{% block nav_job1 %}active{% endblock %}
+
+{% block content %}
+
+<div class="card" style="background: linear-gradient(135deg, rgba(74,144,217,0.05), rgba(124,58,237,0.05)); border-color: rgba(74,144,217,0.2); margin-bottom: 24px;">
+  <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+    <div style="flex: 1;">
+      <div style="font-size: 13px; color: #4a90d9; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">MapReduce Job 1</div>
+      <h2 style="font-size: 22px; font-weight: 800; color: #f0f2f8; margin-bottom: 8px;">Total Penjualan Per Produk</h2>
+      <p style="font-size: 13px; color: #8b929e;">
+        Menghitung total penjualan (sold_count) untuk setiap produk menggunakan MAP → SHUFFLE → REDUCE.
+        Hasil disimpan di MongoDB collection <code class="mono">mr_total_sales</code>.
+      </p>
+    </div>
+    <div style="text-align: center;">
+      <div style="font-size: 40px; font-weight: 800; color: #4a90d9;">{{ total }}</div>
+      <div style="font-size: 12px; color: #8b929e;">Unique Products</div>
+    </div>
+  </div>
+</div>
+
+<!-- Pseudocode -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-title" style="margin-bottom: 12px;">📝 Pseudocode MapReduce Job 1</div>
+  <div class="terminal" style="font-size: 11px;">
+    <div class="line-blue">def mapper(record):</div>
+    <div>    key   = record['product_name']</div>
+    <div>    value = record['sold_count']</div>
+    <div class="line-green">    emit(key, value)   # → ("Baju Batik", 150)</div>
+    <div>&nbsp;</div>
+    <div class="line-blue">def reducer(key, values):</div>
+    <div>    # values = [150, 200, 75, ...]</div>
+    <div class="line-green">    emit(key, sum(values))   # → ("Baju Batik", 425)</div>
+    <div>&nbsp;</div>
+    <div class="line-dim">Output disimpan ke MongoDB: mr_total_sales</div>
+    <div class="line-dim">{rank, product_name, total_sold, processed_at}</div>
+  </div>
+</div>
+
+{% if total == 0 %}
+<div class="alert alert-error">
+  ❌ Belum ada hasil Job 1. <a href="{% url 'mapreduce:dashboard' %}" style="color: #00d084;">Jalankan MapReduce Job 1 terlebih dahulu</a>.
+</div>
+{% else %}
+
+<div class="card" style="margin-bottom: 16px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;">
+  <span style="font-size: 13px; color: #8b929e;">
+    Halaman <strong style="color: #f0f2f8;">{{ page }}</strong> dari
+    <strong style="color: #00d084;">{{ total_pages }}</strong> —
+    Total <strong style="color: #f0f2f8;">{{ total }}</strong> produk
+  </span>
+  <a href="{% url 'mapreduce:dashboard' %}" class="btn btn-secondary btn-sm">⚡ Jalankan Ulang</a>
+</div>
+
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Nama Produk</th>
+        <th>Total Terjual</th>
+        <th>Bar Relatif</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in results %}
+      <tr class="fade-in">
+        <td>
+          <div class="rank-badge {% if item.rank == 1 %}gold{% elif item.rank == 2 %}silver{% elif item.rank == 3 %}bronze{% endif %}">
+            {{ item.rank }}
+          </div>
+        </td>
+        <td>
+          <div style="font-weight: 500; color: #f0f2f8; max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            {{ item.product_name }}
+          </div>
+        </td>
+        <td>
+          <strong class="text-green mono">{{ item.total_sold|floatformat:0 }}</strong>
+        </td>
+        <td style="min-width: 120px;">
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" data-width="{% if results.0.total_sold > 0 %}{{ item.total_sold|floatformat:0 }}{% else %}0{% endif %}" style="width: 0%;"></div>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+    <a href="?page={{ page|add:-1 }}" class="page-link">← Prev</a>
+  {% endif %}
+  <span style="font-size: 13px; color: #8b929e; padding: 0 12px;">{{ page }} / {{ total_pages }}</span>
+  {% if page < total_pages %}
+    <a href="?page={{ page|add:1 }}" class="page-link">Next →</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Hitung width progress bar relatif terhadap nilai maksimum
+const rows = document.querySelectorAll('[data-width]');
+const values = Array.from(rows).map(el => parseFloat(el.dataset.width) || 0);
+const maxVal = Math.max(...values);
+setTimeout(() => {
+  rows.forEach(bar => {
+    const val = parseFloat(bar.dataset.width) || 0;
+    bar.style.width = (maxVal > 0 ? (val / maxVal * 100) : 0) + '%';
+  });
+}, 200);
+</script>
+{% endblock %}

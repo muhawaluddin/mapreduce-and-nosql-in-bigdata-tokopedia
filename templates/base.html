@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Tokopedia Big Data Analytics{% endblock %}</title>
+  <meta name="description" content="Implementasi MapReduce dan NoSQL untuk analisis data Tokopedia — Tugas Big Data" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{% load static %}{% static 'css/main.css' %}" />
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🛍️</div>
+      <div>
+        <div class="brand-title">Tokopedia</div>
+        <div class="brand-sub">Big Data Analytics</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">DATASET</div>
+    <a href="{% url 'analytics:home' %}" class="nav-item {% block nav_home %}{% endblock %}">
+      <span class="nav-icon">🏠</span> Dashboard
+    </a>
+    <a href="{% url 'analytics:load_kaggle' %}" class="nav-item {% block nav_load %}{% endblock %}"
+      id="nav-load-kaggle">
+      <span class="nav-icon">📥</span> Load Kaggle
+    </a>
+    <a href="{% url 'analytics:upload' %}" class="nav-item {% block nav_upload %}{% endblock %}">
+      <span class="nav-icon">📁</span> Upload CSV
+    </a>
+    <a href="{% url 'analytics:products' %}" class="nav-item {% block nav_products %}{% endblock %}">
+      <span class="nav-icon">📦</span> Produk
+    </a>
+    <a href="{% url 'analytics:mongodb_explorer' %}" class="nav-item {% block nav_mongo %}{% endblock %}">
+      <span class="nav-icon">🍃</span> MongoDB Explorer
+    </a>
+
+    <div class="nav-section-label">MAPREDUCE</div>
+    <a href="{% url 'mapreduce:dashboard' %}" class="nav-item {% block nav_mr %}{% endblock %}">
+      <span class="nav-icon">⚡</span> MapReduce Hub
+    </a>
+    <a href="{% url 'mapreduce:result_job1' %}" class="nav-item {% block nav_job1 %}{% endblock %}">
+      <span class="nav-icon">📊</span> Job 1 — Penjualan
+    </a>
+    <a href="{% url 'mapreduce:result_job2' %}" class="nav-item {% block nav_job2 %}{% endblock %}">
+      <span class="nav-icon">🏆</span> Job 2 — Terlaris
+    </a>
+    <a href="{% url 'mapreduce:result_job3' %}" class="nav-item {% block nav_job3 %}{% endblock %}">
+      <span class="nav-icon">💰</span> Job 3 — Revenue
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="tech-badges">
+        <span class="badge-tech">Python</span>
+        <span class="badge-tech">Django</span>
+        <span class="badge-tech">MongoDB</span>
+      </div>
+      <div class="footer-label">MapReduce + NoSQL</div>
+
+      <div>
+        <strong style="color: #f0f2f8; font-size: 11px;">KELOMPOK 3</strong><br>
+        <span class="badge-tech">RAHMAWATI - 25201201006</span><br>
+        <span class="badge-tech">GEDE WARDAYA - 25201201007</span><br>
+        <span class="badge-tech">MUH. AWALUDDIN – 25201201014</span><br>
+        <span class="badge-tech">ABDUL RASYID KADIR – 25201201025</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="topbar">
+      <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="topbar-right">
+        <span class="status-dot online"></span>
+        <span class="status-text">MongoDB Connected</span>
+      </div>
+    </div>
+
+    <div class="content-area">
+      {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

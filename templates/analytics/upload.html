@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Load Dataset Kaggle{% endblock %}
+{% block page_title %}📥 Load Dataset Kaggle{% endblock %}
+{% block nav_load %}active{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="gap:24px; align-items: start;">
+
+  <!-- Load dari Kaggle -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">📦 Download dari Kaggle</div>
+        <div class="card-subtitle">Menggunakan kagglehub untuk download otomatis</div>
+      </div>
+    </div>
+
+    <div class="alert alert-info" style="margin-bottom: 20px;">
+      ℹ️ Pastikan kamu sudah memiliki <strong>Kaggle API Key</strong> (file <code>~/.kaggle/kaggle.json</code>)
+    </div>
+
+    <div class="terminal" style="margin-bottom: 20px;">
+      <div class="line-dim"># Dataset yang akan didownload:</div>
+      <div class="line-green">pandaa12/indonesia-e-commerce-dataset-tokopedia-listings</div>
+      <div>&nbsp;</div>
+      <div class="line-dim"># Cara mendapatkan Kaggle API Key:</div>
+      <div>1. Login ke kaggle.com</div>
+      <div>2. Account → Settings → API → Create New Token</div>
+      <div>3. Simpan file ke <span class="line-yellow">~/.kaggle/kaggle.json</span></div>
+    </div>
+
+    <button id="btn-kaggle" class="btn btn-primary btn-lg" onclick="loadKaggle()" style="width: 100%; justify-content: center;">
+      📥 Load Dataset dari Kaggle
+    </button>
+
+    <div id="kaggle-log" class="terminal" style="margin-top: 16px; display: none; max-height: 250px; overflow-y: auto;"></div>
+  </div>
+
+  <!-- Upload CSV Manual -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">📁 Upload CSV Manual</div>
+        <div class="card-subtitle">Jika sudah punya file dataset di lokal</div>
+      </div>
+    </div>
+
+    <div class="alert alert-info" style="margin-bottom: 20px;">
+      ℹ️ Alternatif: Upload file CSV langsung dari komputer kamu
+    </div>
+
+    <form method="post" action="{% url 'analytics:upload' %}" enctype="multipart/form-data" id="upload-form">
+      {% csrf_token %}
+      <div style="border: 2px dashed rgba(255,255,255,0.1); border-radius: 12px; padding: 32px; text-align: center; margin-bottom: 20px; cursor: pointer; transition: all 0.2s;" id="drop-zone" onclick="document.getElementById('csv-input').click()">
+        <div style="font-size: 40px; margin-bottom: 12px;">📂</div>
+        <div style="font-size: 14px; font-weight: 600; color: #f0f2f8; margin-bottom: 6px;">Klik untuk memilih file CSV</div>
+        <div style="font-size: 12px; color: #8b929e;">atau drag & drop di sini</div>
+        <div id="file-name" style="font-size: 12px; color: #00d084; margin-top: 10px;"></div>
+      </div>
+
+      <input type="file" id="csv-input" name="csv_file" accept=".csv" style="display:none;" onchange="updateFileName(this)"/>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;" id="btn-upload">
+        📤 Upload & Import CSV
+      </button>
+    </form>
+    <div id="upload-result" style="margin-top: 12px;"></div>
+  </div>
+</div>
+
+<!-- Command Line Alternative -->
+<div class="card" style="margin-top: 24px;">
+  <div class="card-title" style="margin-bottom: 16px;">💻 Alternatif: Command Line</div>
+  <div class="terminal">
+    <div class="line-dim"># Aktifkan virtual environment</div>
+    <div>source venv/bin/activate</div>
+    <div>&nbsp;</div>
+    <div class="line-dim"># Download & load dari Kaggle:</div>
+    <div class="line-green">python manage.py load_tokopedia --kaggle --drop</div>
+    <div>&nbsp;</div>
+    <div class="line-dim"># Load dari file lokal:</div>
+    <div class="line-green">python manage.py load_tokopedia --path /path/to/file.csv --drop</div>
+    <div>&nbsp;</div>
+    <div class="line-dim"># Setelah load, jalankan MapReduce:</div>
+    <div class="line-yellow">python manage.py run_mapreduce --workers 4</div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateFileName(input) {
+  const name = input.files[0]?.name || '';
+  document.getElementById('file-name').textContent = name ? `✅ ${name}` : '';
+}
+
+document.getElementById('upload-form')?.addEventListener('submit', function(e) {
+  e.preventDefault();
+  const form = new FormData(this);
+  const btn = document.getElementById('btn-upload');
+  const result = document.getElementById('upload-result');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Mengimport...';
+
+  fetch('/upload/', { method: 'POST', body: form })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        result.innerHTML = `<div class="alert alert-success">✅ ${data.message}</div>`;
+        btn.innerHTML = '✅ Import Selesai';
+      } else {
+        result.innerHTML = `<div class="alert alert-error">❌ ${data.error}</div>`;
+        btn.disabled = false;
+        btn.innerHTML = '📤 Upload & Import CSV';
+      }
+    })
+    .catch(e => {
+      result.innerHTML = `<div class="alert alert-error">❌ ${e.message}</div>`;
+      btn.disabled = false;
+      btn.innerHTML = '📤 Upload & Import CSV';
+    });
+});
+</script>
+{% endblock %}

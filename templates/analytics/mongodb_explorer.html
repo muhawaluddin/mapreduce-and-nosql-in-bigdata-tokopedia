@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}MongoDB Explorer{% endblock %}
+{% block page_title %}🍃 MongoDB Explorer{% endblock %}
+{% block nav_mongo %}active{% endblock %}
+
+{% block content %}
+<div class="alert alert-info" style="margin-bottom: 24px;">
+  📌 Database: <strong>tokopedia_bigdata</strong> — Menampilkan semua collections dan jumlah dokumen
+</div>
+
+<div class="grid-auto">
+  {% for col in collections %}
+  <div class="card fade-in" style="border-color: rgba(0,208,132,0.1);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+      <div>
+        <div style="font-size: 15px; font-weight: 700; color: #f0f2f8; margin-bottom: 4px;">
+          🍃 {{ col.name }}
+        </div>
+        <div class="badge badge-green">{{ col.count }} dokumen</div>
+      </div>
+      <div style="font-size: 24px;">📋</div>
+    </div>
+
+    {% if col.sample_keys %}
+    <div style="font-size: 11px; color: #8b929e; margin-bottom: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;">Fields:</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+      {% for key in col.sample_keys %}
+        <span class="chip mono" style="font-size: 10px;">{{ key }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="card">
+    <div style="text-align: center; padding: 40px; color: #8b929e;">
+      Tidak ada collections di MongoDB.
+      <br><br>
+      <a href="{% url 'analytics:load_kaggle' %}" class="btn btn-primary">📥 Load Dataset</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- MongoDB Query Examples -->
+<div class="card" style="margin-top: 28px;">
+  <div class="card-title" style="margin-bottom: 16px;">🔍 Contoh MongoDB Queries</div>
+  <div class="terminal">
+    <div class="line-dim">// Koneksi ke database</div>
+    <div class="line-green">use tokopedia_bigdata</div>
+    <div>&nbsp;</div>
+    <div class="line-dim">// Lihat semua produk (limit 5)</div>
+    <div>db.products.find({}).limit(5).pretty()</div>
+    <div>&nbsp;</div>
+    <div class="line-dim">// Produk terlaris (hasil MapReduce Job 1)</div>
+    <div>db.mr_total_sales.find({}).sort({rank: 1}).limit(10)</div>
+    <div>&nbsp;</div>
+    <div class="line-dim">// Top-20 produk terlaris (hasil MapReduce Job 2)</div>
+    <div>db.mr_terlaris.find({}).sort({rank: 1})</div>
+    <div>&nbsp;</div>
+    <div class="line-dim">// Kontribusi revenue (hasil MapReduce Job 3)</div>
+    <div>db.mr_revenue.find({}).sort({rank: 1}).limit(10)</div>
+    <div>&nbsp;</div>
+    <div class="line-dim">// Total revenue keseluruhan</div>
+    <div>db.mr_revenue.findOne({}, {total_revenue: 1})</div>
+    <div>&nbsp;</div>
+    <div class="line-dim">// Agregasi: rata-rata harga per kategori</div>
+    <div>db.products.aggregate([</div>
+    <div>  {$group: {_id: "$category", avg_price: {$avg: "$price_numeric"}}},</div>
+    <div>  {$sort: {avg_price: -1}}</div>
+    <div>])</div>
+    <div>&nbsp;</div>
+    <div class="line-dim">// Count total produk</div>
+    <div>db.products.countDocuments({})</div>
+    <div>&nbsp;</div>
+    <div class="line-dim">// Indeks yang dibuat</div>
+    <div>db.products.getIndexes()</div>
+  </div>
+</div>
+
+{% endblock %}
